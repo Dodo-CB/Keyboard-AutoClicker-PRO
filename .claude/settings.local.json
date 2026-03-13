@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(copy keyboard_autoclicker.py keyboard_autoclicker_old.py)",
+      "Bash(copy:*)",
+      "Bash(py keyboard_autoclicker.py)",
+      "Bash(taskkill:*)",
+      "Bash(timeout /t 3 /nobreak)"
+    ]
+  }
+}
