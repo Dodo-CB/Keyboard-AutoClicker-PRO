@@ -1,1 +1,2 @@
-pynput==1.7.6
+pywebview>=6.2
+pypresence>=4.6
