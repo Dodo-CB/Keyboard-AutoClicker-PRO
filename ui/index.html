@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Auto-Clicker Pro</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<svg hidden>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12.5" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6.5v3.5"/></symbol>
+  <symbol id="i-permanent" viewBox="0 0 24 24"><path d="M12 3v10M8 9.5l4 4 4-4"/><rect x="4" y="17" width="16" height="4" rx="2"/></symbol>
+  <symbol id="i-combo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L3.5 9.5M4 13a8 8 0 0 0 14.3 4l2.2-2.5"/><path d="M3.5 4.5v5h5M20.5 19.5v-5h-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5M20 3.5v5h-5"/></symbol>
+</svg>
+
+<div class="titlebar" id="titlebar">
+  <button data-window="minimize" title="Minimieren" aria-label="Minimieren"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+  <button data-window="maximize" id="maximize" title="Maximieren" aria-label="Maximieren"><svg viewBox="0 0 12 12"><rect class="one" x="2" y="2" width="8" height="8" rx="2"/><path class="two" d="M4.5 2h4A1.5 1.5 0 0 1 10 3.5v4M3 4h3.5A1.5 1.5 0 0 1 8 5.5V9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg></button>
+  <button data-window="close" class="close" title="Schließen" aria-label="Schließen"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+</div>
+<div class="edge" data-drag="top"></div><div class="edge left" data-drag="top-left"></div><div class="edge right" data-drag="top-right"></div>
+
+<aside>
+  <div class="brand">
+    <span class="mark"><svg viewBox="0 0 24 24"><path d="M6.2 4.3l12.3 6.2c.7.35.6 1.350-.1 1.6l-4.9 1.5-2.1 4.9c-.3.7-1.3.6-1.5-.1L5.1 5.3c-.2-.7.5-1.3 1.1-1z"/></svg></span>
+    <span>Auto-Clicker<b>Pro</b></span>
+  </div>
+  <nav>
+    <button data-mode="keyboard"><svg><use href="#i-keyboard"/></svg>Keyboard<kbd>1</kbd></button>
+    <button data-mode="mouse"><svg><use href="#i-mouse"/></svg>Maus<kbd>2</kbd></button>
+    <button data-mode="permanent"><svg><use href="#i-permanent"/></svg>Permanent<kbd>3</kbd></button>
+    <button data-mode="combo"><svg><use href="#i-combo"/></svg>Anti AFK<kbd>4</kbd></button>
+  </nav>
+  <fieldset class="hotkey" data-lock>
+    <label for="hotkey">Start / Stopp</label>
+    <select id="hotkey" data-select="hotkey"></select>
+  </fieldset>
+</aside>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="copy">
+      <h1><span id="title"></span><span class="grad" id="tagline"></span></h1>
+      <p id="about"></p>
+      <div class="actions">
+        <button class="primary" id="toggle"><svg><use href="#i-play"/></svg><span>Starten</span></button>
+        <dl>
+          <div><dt id="count-label">Klicks</dt><dd id="count">0</dd></div>
+          <div><dt>Laufzeit</dt><dd id="time">0:00</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="nebula"></div>
+      <svg class="orbit back" viewBox="0 0 400 140"><ellipse cx="200" cy="70" rx="190" ry="44"/></svg>
+      <div class="tilt"><div class="float"><div class="cap">
+        <span id="cap-label"></span>
+        <svg id="cap-mouse" viewBox="0 0 60 90"><rect class="body" x="3" y="3" width="54" height="84" rx="27"/><path class="left" d="M21 10.5C13.5 14 9 21.5 9 30v7h12z"/><path class="right" d="M39 10.5C46.5 14 51 21.5 51 30v7H39z"/><rect class="middle" x="25" y="14" width="10" height="19" rx="5"/></svg>
+      </div></div></div>
+      <svg class="orbit front" viewBox="0 0 400 140"><path d="M10 70a190 44 0 0 0 380 0"/></svg>
+    </div>
+  </section>
+
+  <div class="settings" id="settings">
+    <fieldset class="card" data-modes="permanent" data-lock>
+      <h2>Was wird gehalten?</h2>
+      <p>Bleibt gedrückt, bis du den Hotkey erneut drückst.</p>
+      <div class="seg" data-choice="perm_type"><button data-value="Tastatur">Tastatur</button><button data-value="Maus">Maus</button></div>
+    </fieldset>
+
+    <fieldset class="card wide board" data-modes="keyboard" data-lock>
+      <div class="head"><span><h2>Tastatur</h2><p>Klicke auf die Tasten, die gedrückt werden sollen. Ein zweiter Klick schaltet sie aus.</p></span><button class="ghost" data-key="board"></button></div>
+      <div class="board-frame"><div id="board"></div></div>
+    </fieldset>
+
+    <fieldset class="card wide" data-modes="keyboard" data-lock>
+      <p id="task-empty">Wähle oben eine Taste aus, um sie einzustellen.</p>
+      <div id="task-panel">
+        <div class="head"><span class="picked"><kbd id="task-cap"></kbd><span><h2 id="task-name"></h2><p id="task-info"></p></span></span><div class="pills" id="chips"></div><button class="ghost" id="drop">Entfernen</button></div>
+        <div class="cols">
+          <div><h3>Aktion</h3><div class="seg" data-choice="task.action"><button data-value="tap">Drücken</button><button data-value="hold">Halten</button></div></div>
+          <fieldset id="tap-only" class="cols">
+            <div><h3>Tempo</h3><div class="row"><input type="range" data-speed="task.rate" min="0" max="1000" aria-label="Tempo"><div data-num="task.rate" data-step="1" data-unit="/s"></div></div><div class="pills" data-choice="task.rate"><button data-value="1">Langsam</button><button data-value="5">Normal</button><button data-value="50">Turbo</button></div></div>
+            <div><h3>Haltezeit pro Druck</h3><div class="row"><div class="pills" data-choice="task.press_ms"><button data-value="10">Kurz</button><button data-value="50">Mittel</button><button data-value="200">Lang</button></div><div data-num="task.press_ms" data-step="10" data-unit="ms"></div></div><p id="press-info"></p></div>
+          </fieldset>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="card" data-modes="permanent" data-when="key" data-lock>
+      <h2>Taste</h2>
+      <p>Klicke auf das Feld und drücke eine beliebige Taste.</p>
+      <button class="key" data-key="key"></button>
+    </fieldset>
+
+    <fieldset class="card" data-modes="mouse permanent" data-when="button" data-lock>
+      <h2>Maustaste</h2>
+      <p>Über diesem Fenster wird nicht geklickt.</p>
+      <div class="seg" data-choice="mouse_button"><button data-value="Linke Maustaste">Links</button><button data-value="Mittlere Maustaste">Mitte</button><button data-value="Rechte Maustaste">Rechts</button></div>
+    </fieldset>
+
+    <fieldset class="card" data-modes="mouse" data-lock>
+      <h2>Tempo</h2>
+      <p id="interval"></p>
+      <div class="row"><input type="range" data-speed="frequency" min="0" max="1000" aria-label="Tempo"><div data-num="frequency" data-step="1" data-unit="/s"></div></div>
+      <div class="pills" data-choice="frequency"><button data-value="1">Langsam</button><button data-value="5">Normal</button><button data-value="50">Turbo</button></div>
+    </fieldset>
+
+    <fieldset class="card wide" data-modes="combo" data-lock>
+      <h2>Tastenfolge</h2>
+      <p>Die drei Tasten werden nacheinander gehalten und wiederholt.</p>
+      <div class="steps" id="steps"></div>
+    </fieldset>
+
+    <fieldset class="card" data-modes="combo" data-lock>
+      <label class="head"><span><h2>Mausklicks</h2><p>Klickt zusätzlich zur Tastenfolge.</p></span><input type="checkbox" class="switch" data-check="combo_mouse_enabled"></label>
+      <fieldset data-needs="combo_mouse_enabled">
+        <div class="seg" data-choice="combo_mouse_button"><button data-value="Linke Maustaste">Links</button><button data-value="Mittlere Maustaste">Mitte</button><button data-value="Rechte Maustaste">Rechts</button></div>
+        <div class="row"><div class="pills" data-choice="combo_mouse_freq"><button data-value="1">Langsam</button><button data-value="5">Normal</button><button data-value="15">Schnell</button></div><div data-num="combo_mouse_freq" data-step="0.5" data-unit="/s"></div></div>
+      </fieldset>
+    </fieldset>
+
+    <fieldset class="card" data-modes="combo" data-lock>
+      <label class="head"><span><h2>Mausbewegung</h2><p>Taste 1 zieht nach links, Taste 2 nach rechts.</p></span><input type="checkbox" class="switch" data-check="combo_radius_enabled"></label>
+      <fieldset data-needs="combo_radius_enabled">
+        <div class="row"><div class="pills" data-choice="combo_radius_pixels"><button data-value="50">Klein</button><button data-value="150">Mittel</button><button data-value="300">Groß</button></div><div data-num="combo_radius_pixels" data-step="10" data-unit="px"></div></div>
+      </fieldset>
+    </fieldset>
+
+    <fieldset class="card" data-modes="combo" data-lock>
+      <label class="head"><span><h2>Ziel-Fenster</h2><p>Sendet direkt an ein Fenster, auch minimiert.</p></span><input type="checkbox" class="switch" data-check="combo_target_enabled"></label>
+      <fieldset data-needs="combo_target_enabled">
+        <div class="row"><select id="windows" data-select="combo_target_title" aria-label="Ziel-Fenster"></select><button class="icon" id="refresh" title="Liste aktualisieren" aria-label="Liste aktualisieren"><svg><use href="#i-refresh"/></svg></button></div>
+        <label class="check"><input type="checkbox" class="switch small" data-check="combo_close_pause">Escape beim Start senden (schließt das Pausemenü)</label>
+        <p class="hint">Minecraft-Singleplayer: F3+P schaltet „Pause bei Fokusverlust“ aus.</p>
+      </fieldset>
+    </fieldset>
+
+    <fieldset class="card" data-modes="combo" data-lock>
+      <label class="head"><span><h2>Timer</h2><p>Stoppt automatisch nach der Laufzeit.</p></span><input type="checkbox" class="switch" data-check="combo_timer_enabled"></label>
+      <fieldset data-needs="combo_timer_enabled">
+        <div class="row"><div class="pills" data-choice="combo_timer_seconds"><button data-value="30">30 s</button><button data-value="60">1 min</button><button data-value="300">5 min</button><button data-value="1800">30 min</button></div><div data-num="combo_timer_seconds" data-step="5" data-unit="s"></div></div>
+        <label class="check"><input type="checkbox" class="switch small" data-check="combo_timer_repeat">Nach einer Pause wiederholen</label>
+        <fieldset data-needs="combo_timer_repeat">
+          <div class="row"><div class="pills" data-choice="combo_timer_pause"><button data-value="5">5 s</button><button data-value="30">30 s</button><button data-value="60">1 min</button><button data-value="300">5 min</button></div><div data-num="combo_timer_pause" data-step="5" data-unit="s"></div></div>
+        </fieldset>
+      </fieldset>
+    </fieldset>
+  </div>
+</main>
+
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
